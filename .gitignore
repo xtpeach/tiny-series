@@ -1,0 +1,19 @@
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# 依赖与构建缓存（各模块自带 .gitignore，此处只兜底）
+node_modules/
+target/
+
+# 日志与系统文件
+*.log
+logs/
+.DS_Store
+Thumbs.db

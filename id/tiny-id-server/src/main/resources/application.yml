@@ -1,0 +1,76 @@
+#online
+server:
+  port: 31234
+
+### eureka
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL:http://eureka_admin:eureka_admin1!3@127.0.0.1:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.cloud.client.ip-address}:${spring.application.name}:${server.port}
+    hostname: ${spring.cloud.client.ip-address}
+
+# spring
+spring:
+
+  cloud:
+    # nacos 注册中心
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:http://127.0.0.1:8848}
+      discovery:
+        cluster-name: ${NACOS_DISCOVERY_CLUSTER_NAME:DEFAULT}
+        username: ${NACOS_DISCOVERY_USERNAME:nacos}
+        password: ${NACOS_DISCOVERY_PASSWORD:nacos}
+        namespace: ${NACOS_DISCOVERY_NAMESPACE:public}
+        group: ${NACOS_DISCOVERY_GROUP:DEFAULT_GROUP}
+        ephemeral: ${NACOS_DISCOVERY_EPHEMERAL:true}
+        weight: ${NACOS_DISCOVERY_WEIGHT:1}
+    # sentinel
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_TRANSPORT_DASHBOARD:127.0.0.1:3761}
+
+  #application
+  application:
+    name: tiny-id-server
+  #main
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+  # database
+  datasource:
+    driver: org.postgresql.Driver
+    url: ${DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/tiny_id}
+    username: ${DATASOURCE_USERNAME:postgres}
+    password: ${DATASOURCE_PASSWORD:12345678}
+    # datasource-pool
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      minimum-idle: ${HIKARI_MINIMUM_IDLE:10}
+      maximum-pool-size: ${HIKARI_MAXIMUM_POOL_SIZE:30}
+      auto-commit: ${HIKARI_AUTO_COMMIT:true}
+      idle-timeout: ${HIKARI_IDLE_TIMEOUT:30000}
+      pool-name: HikariCP
+      max-lifetime: ${HIKARI_MAX_LIFETIME:900000}
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT:10000}
+      connection-test-query: ${HIKARI_CONNECTION_TEST_QUERY:SELECT 1}
+      validation-timeout: ${HIKARI_VALIDATION_TIMEOUT:1000}
+  # jpa
+  jpa:
+    hibernate:
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
+    show-sql: ${HIBERNATE_SHOW_SQL:true}
+
+# tiny-id
+batch:
+  size:
+    max: ${BATCH_SIZE_MAX:100000}
+
+# actuator/info
+management:
+  endpoints:
+    web:
+      exposure:
+        include: info,health
