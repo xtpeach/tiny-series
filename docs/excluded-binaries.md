@@ -2,7 +2,7 @@
 
 本仓库只收录源码、脚本与文档；下列文件体积过大或为二进制产物，未纳入。需要时从对应原仓库获取。
 
-## tiny-series/tiny-basics/（原仓库 tiny-basics）
+## tiny-basics/（原仓库 tiny-basics）
 
 共 675 个文件。
 
@@ -682,7 +682,7 @@
 - tiny-basics-common/build/.bin/install.cmd (0.0 MB)
 - tiny-basics-core/build/.bin/install.cmd (0.0 MB)
 
-## tiny-series/tiny-file/（原仓库 tiny-file）
+## tiny-file/（原仓库 tiny-file）
 
 共 31 个文件。
 
@@ -718,7 +718,7 @@
 - tiny-file-common/build/.bin/deploy.cmd (0.0 MB)
 - tiny-file-server/build/.bin/sqlite/zfile (0.0 MB)
 
-## tiny-series/tiny-java/（原仓库 tiny-java）
+## tiny-java/（原仓库 tiny-java）
 
 共 190 个文件。
 
@@ -913,7 +913,7 @@
 - src/main/resources/static/layuiadmin/style/res/logo.png (0.0 MB)
 - src/main/resources/static/layuiadmin/style/res/logo-black.png (0.0 MB)
 
-## tiny-series/tiny-setup/（原仓库 tiny-setup）
+## tiny-setup/（原仓库 tiny-setup）
 
 共 151 个文件。
 

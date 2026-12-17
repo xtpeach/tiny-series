@@ -18,13 +18,13 @@ const principles = [
 ]
 
 const quickStart = `# Java 模块：Maven 多模块或单模块
-cd tiny-series/tiny-file && mvn package
+cd tiny-file && mvn package
 
 # 前端模块：Vite
-cd tiny-series/tiny-vue && npm install && npm run dev
+cd tiny-vue && npm install && npm run dev
 
 # Python 工具：直接运行
-python tiny-series/tiny-python/tools/create_folder.py`
+python tiny-python/tools/create_folder.py`
 </script>
 
 <template>
