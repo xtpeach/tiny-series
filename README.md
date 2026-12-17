@@ -23,8 +23,7 @@ tiny 取意 Dota 英雄 Tiny——一块小石头人，技能一个个攒起来�
 | 模块 | 目录 | 一句话定位 | 技术栈 | 原仓库 |
 |---|---|---|---|---|
 | tiny-basics | `tiny-basics/` | 分布式任务基础服务框架：微服务底座 + 调度 | Java / Spring Cloud Alibaba / Dubbo / XXL-Job | [tiny-basics](https://github.com/xtpeach/tiny-basics) |
-| tiny-file | `tiny-file/` | 在线文件管理与网盘系统，支持多存储源与在线预览 | Java / Spring Boot / Maven 多模块 | [tiny-file](https://github.com/xtpeach/tiny-file) |
-| tiny-file-vue | `tiny-file-vue/` | tiny-file 的前端：用户前台 + 管理后台 | Vue 3 / TypeScript / Vite / Tailwind | [tiny-file-vue](https://github.com/xtpeach/tiny-file-vue) |
+| tiny-file | `tiny-file/` | 在线文件管理与网盘系统，支持多存储源与在线预览；前端 `tiny-file/tiny-file-vue` 作为子目录，构建产物输出到 `tiny-file/static` | Java 25 / Spring Boot 4.2 / MyBatis-Plus / Vue 3 + Vite | [tiny-file](https://github.com/xtpeach/tiny-file)、[tiny-file-vue](https://github.com/xtpeach/tiny-file-vue) |
 | tiny-id | `tiny-id/` | 分布式 ID 生成器 | Java / Spring Boot / Maven 三模块 | [tiny-id](https://github.com/xtpeach/tiny-id) |
 | tiny-java | `tiny-java/` | Spring Boot 最小可运行项目模板 | Java / Spring Boot / Maven | [tiny-java](https://github.com/xtpeach/tiny-java) |
 | tiny-python | `tiny-python/` | 平时会用到的 Python 工具脚本 | Python | [tiny-python](https://github.com/xtpeach/tiny-python) |
@@ -33,7 +32,7 @@ tiny 取意 Dota 英雄 Tiny——一块小石头人，技能一个个攒起来�
 
 模块关系：
 
-- `tiny-file-vue` → `tiny-file`：前端调用后端 API，是唯一明确的跨模块依赖；
+- `tiny-file` 内部自带前端（`tiny-file/tiny-file-vue`），前后端在同一个模块内构建，不跨模块依赖；
 - `tiny-setup` 中的安装包里也打包了 `tiny-file`、`tiny-id` 等模块的发布产物，用于离线环境一键部署；
 - `tiny-basics`、`tiny-id`、`tiny-java`、`tiny-python`、`tiny-vue` 相互独立，可单独构建部署。
 
@@ -42,7 +41,7 @@ tiny 取意 Dota 英雄 Tiny——一块小石头人，技能一个个攒起来�
 ```
 tiny-series/
 ├── tiny-basics/      # 分布式任务基础服务框架
-├── tiny-file/        # 网盘后端（含前端 tiny-file-vue）
+├── tiny-file/        # 网盘（后端 + 前端子目录 tiny-file-vue）
 ├── tiny-id/          # 分布式 ID 生成器
 ├── tiny-java/        # Spring Boot 最小模板
 ├── tiny-python/      # Python 工具脚本
@@ -57,15 +56,20 @@ tiny-series/
 各模块保持原有构建方式，互不干扰，按需单独构建：
 
 ```bash
-# Java 模块（tiny-basics / tiny-file / tiny-id / tiny-java）：Maven 多模块或单模块
-cd tiny-file && mvn package
+# Java 模块（tiny-basics / tiny-file / tiny-id / tiny-java）：Maven
+cd tiny-file && mvn -DskipTests package
 
-# 前端（tiny-file-vue / tiny-vue）：Vite
+# tiny-file 前端：构建并把产物复制到 tiny-file/static（后端从 static 读取静态资源）
+cd tiny-file/tiny-file-vue && pnpm install && pnpm build:server
+
+# tiny-vue 门户：Vite
 cd tiny-vue && npm install && npm run dev
 
 # Python 工具（tiny-python）：直接运行脚本
 python tiny-python/tools/create_folder.py
 ```
+
+`tiny-file` 需要 JDK 25（Spring Boot 4.2），前端需要 Node >= 20.19 与 pnpm。
 
 具体依赖版本、配置项与启动参数以各模块自带的 `README.md`、`pom.xml`、`package.json` 为准。
 
@@ -83,3 +87,5 @@ python tiny-python/tools/create_folder.py
 ## 来源
 
 各模块内容迁移自 xtpeach 名下的 tiny- 系列独立仓库（原仓库已全部归档，未删除）。本次合并以当前代码快照为准，不携带原仓库的 git 历史。
+
+`tiny-file` 以 [zfile](https://github.com/zfile-dev/zfile) 5.1.4（MIT）为基线升级，包名改为 `com.xtpeach.tiny.file`，保留 zfile 的 MIT 许可声明，详见 `tiny-file/README.md`。

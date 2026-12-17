@@ -1,0 +1,28 @@
+// components.scss 必须在 Tailwind 指令前注册，供 scoped style 跨文件 @apply。
+@use './components.scss';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.divider {
+  @apply my-1 block h-px w-full border-t border-border-light;
+}
+
+.link {
+  @apply text-zp hover:text-zp/80;
+}
+
+.code {
+  @apply break-words rounded-zf-sm;
+  font-size: 90%;
+  margin: 0 2px;
+  white-space: pre-wrap;
+  padding: 2px 5px;
+  color: var(--zf-code-text);
+  background-color: var(--zf-code-bg);
+}
+
+.zf-code-chip {
+  @apply break-all rounded-zf-sm border border-border bg-zf-tile px-2 py-0.5 font-mono text-sm text-regular;
+}

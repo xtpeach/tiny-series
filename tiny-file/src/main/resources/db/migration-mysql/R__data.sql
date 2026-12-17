@@ -1,0 +1,2 @@
+-- 此文件保留为空，配置项初始化已迁移至 V77__ensure_system_config_defaults.sql
+-- 保留此文件是为了兼容已执行过 R__data 的数据库，避免 Flyway 校验失败

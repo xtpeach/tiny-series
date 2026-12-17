@@ -1,0 +1,11 @@
+package com.xtpeach.tiny.file.module.config.model.result;
+
+import com.xtpeach.tiny.file.module.config.model.request.UpdateGuestConfigRequest;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/**
+ * @author zhaojun
+ */
+@Schema(description = "访客首页设置响应参数类")
+public class GuestConfigResult extends UpdateGuestConfigRequest {
+}

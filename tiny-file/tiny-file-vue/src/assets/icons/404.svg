@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>路径走失</title>
+  <style>
+    :root { --accent: #377ded; --ground: #e6effb; --line: #83b5ed; --mid: #bed9f8; --paper: #ffffff; --soft: #f0f7ff; --tint: #d9eaff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #6ca9ff; --ground: #23364c; --line: #82aee1; --mid: #47698e; --paper: #22334b; --soft: #283f5b; --tint: #355477; }
+    }
+  </style>
+  <ellipse cx="260" cy="303" rx="163" ry="10" fill="var(--ground)"/>
+  <path d="m110 114 92-27 87 30 89-29 7 153-90 29-88-31-91 29Z" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m202 87 87 30 6 153-88-31Z" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m202 91 5 143m82-112 6 141" fill="none" stroke="var(--line)" stroke-width="3"/>
+  <path d="m115 191 43-13 38 9m18-49 40 15 23-11m30 63 69-23" fill="none" stroke="var(--mid)" stroke-width="3"/>
+  <circle cx="151" cy="224" r="8" fill="var(--paper)" stroke="var(--accent)" stroke-width="4"/>
+  <circle cx="151" cy="224" r="2.5" fill="var(--accent)"/>
+  <path d="M161 220c23-11 16-44 46-48s44 35 68 11c15-15 21-32 39-34" fill="none" stroke="var(--accent)" stroke-width="4" stroke-dasharray="6 9"/>
+  <path d="M305 109a28 28 0 1 1 56 0c0 19-28 43-28 43s-28-24-28-43Z" fill="var(--soft)" stroke="var(--line)" stroke-width="3.5" stroke-dasharray="6 9"/>
+  <circle cx="333" cy="108" r="8" fill="var(--paper)" stroke="var(--mid)" stroke-width="3"/>
+  <g transform="rotate(-13 377 244)">
+  <circle cx="377" cy="244" r="35" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <circle cx="377" cy="244" r="27" fill="var(--soft)" stroke="var(--mid)" stroke-width="3"/>
+  <path d="m389 225-7 24-17 15 6-25Z" fill="var(--paper)" stroke="var(--line)" stroke-width="3"/>
+  <path d="m389 225-7 24-11-10Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xtpeach.tiny.file.module.log.mapper.DownloadLogMapper">
+  <!-- 下载日志存储源筛选选项：日志表内出现过的存储源（含已删除），每个 key 一项，名称取快照 -->
+  <select id="getStorageOptions" resultType="com.xtpeach.tiny.file.module.log.model.dto.DownloadStorageOptionDTO">
+      select
+        storage_key as storageKey,
+        max(storage_name) as storageName
+      from download_log
+      where storage_key is not null
+      group by storage_key
+      order by storageName
+    </select>
+
+    <delete id="deleteExpireShortLinkLog" databaseId="sqlite">
+        DELETE FROM
+            download_log
+        WHERE
+            short_key in (
+                select short_key from short_link where expire_date &lt;= strftime('%s', 'now') * 1000
+        )
+    </delete>
+
+    <delete id="deleteExpireShortLinkLog">
+        DELETE FROM
+            download_log
+        WHERE
+            short_key in (
+                select short_key from short_link where expire_date &lt;= NOW()
+        )
+    </delete>
+
+</mapper>

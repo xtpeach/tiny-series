@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xtpeach.tiny.file.module.storage.mapper.StorageSourceMapper">
+  <resultMap id="BaseResultMap" type="com.xtpeach.tiny.file.module.storage.model.entity.StorageSource">
+    <!--@mbg.generated-->
+    <!--@Table "storage_source"-->
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="enable" jdbcType="BIT" property="enable" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="type" jdbcType="VARCHAR" property="type" />
+    <result column="search_enable" jdbcType="BIT" property="searchEnable" />
+    <result column="order_num" jdbcType="INTEGER" property="orderNum" />
+    <result column="gallery_mode" jdbcType="VARCHAR" property="galleryMode" />
+    <result column="gallery_auto_ratio" jdbcType="INTEGER" property="galleryAutoRatio" />
+    <result column="gallery_auto_min_image_count" jdbcType="INTEGER" property="galleryAutoMinImageCount" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="key" jdbcType="VARCHAR" property="key" />
+    <result column="search_mode" jdbcType="VARCHAR" property="searchMode" />
+    <result column="compatibility_readme" jdbcType="BIT" property="compatibilityReadme" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    `id`, `enable`, `name`, `type`, `search_enable`,
+    `order_num`, `gallery_mode`,
+    `gallery_auto_ratio`, `gallery_auto_min_image_count`,
+    `remark`, `key`, `search_mode`, `compatibility_readme`
+  </sql>
+
+    <select id="findUserEnableList" resultMap="BaseResultMap">
+        select
+            ss.id, ss.name, ss.key, ss.type, ss.search_enable,
+            ss.gallery_mode, ss.gallery_auto_ratio, ss.gallery_auto_min_image_count
+        from
+            storage_source ss
+        left join
+            user_storage_source uss
+        on ss.id = uss.storage_source_id
+        left join
+            `user` u
+        on uss.user_id = u.id
+        where
+            ss.enable = true
+        and
+            uss.user_id = #{userId}
+        and
+            uss.enable = true
+        and
+            u.enable = true
+        order by coalesce(order_num, -1), ss.id desc
+    </select>
+
+    <select id="findAllOrderByOrderNum" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from storage_source order by coalesce(order_num, -1), id desc
+    </select>
+
+    <update id="updateSetOrderNumById">
+        update storage_source set order_num = #{orderNum} where id = #{id}
+    </update>
+
+  <select id="findByStorageKey" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column_List" />
+      from storage_source
+      where `key`=#{storageKey,jdbcType=VARCHAR}
+    </select>
+
+</mapper>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>访问受限</title>
+  <style>
+    :root { --accent: #377ded; --ground: #e6effb; --line: #83b5ed; --mid: #bed9f8; --paper: #ffffff; --soft: #f0f7ff; --tint: #d9eaff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #6ca9ff; --ground: #23364c; --line: #82aee1; --mid: #47698e; --paper: #22334b; --soft: #283f5b; --tint: #355477; }
+    }
+  </style>
+  <ellipse cx="257" cy="303" rx="169" ry="10" fill="var(--ground)"/>
+  <g transform="rotate(5 275 160)">
+  <rect x="162" y="75" width="200" height="135" rx="14" fill="var(--tint)" stroke="var(--mid)" stroke-width="4"/>
+  </g>
+  <rect x="151" y="65" width="197" height="132" rx="14" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <path d="M152 93h194" fill="none" stroke="var(--mid)" stroke-width="3"/>
+  <circle cx="170" cy="80" r="3" fill="var(--line)"/>
+  <circle cx="181" cy="80" r="3" fill="var(--mid)"/>
+  <rect x="173" y="115" width="55" height="48" rx="7" fill="var(--soft)" stroke="var(--mid)" stroke-width="3"/>
+  <path d="M242 122h65m-65 15h43m-43 15h53" fill="none" stroke="var(--mid)" stroke-width="4"/>
+  <rect x="119" y="189" width="17" height="81" rx="5" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <rect x="365" y="189" width="17" height="81" rx="5" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <rect x="109" y="262" width="38" height="11" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="3"/>
+  <rect x="355" y="262" width="38" height="11" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="3"/>
+  <rect x="103" y="171" width="295" height="37" rx="10" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m120 197 13-16h14l-13 16Zm38 0 13-16h14l-13 16Zm170 0 13-16h14l-13 16Zm36 0 13-16h12l-13 16Z" fill="var(--line)"/>
+  <path d="M252 133q19 15 43 19v33q0 33-43 55-43-22-43-55v-33q24-4 43-19Z" fill="var(--paper)" stroke="var(--accent)" stroke-width="4.5"/>
+  <path d="M235 185h34" fill="none" stroke="var(--accent)" stroke-width="6"/>
+</svg>

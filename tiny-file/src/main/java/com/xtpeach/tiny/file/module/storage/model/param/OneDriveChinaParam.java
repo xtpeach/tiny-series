@@ -1,0 +1,27 @@
+package com.xtpeach.tiny.file.module.storage.model.param;
+
+import com.xtpeach.tiny.file.module.storage.annotation.StorageParamItem;
+import com.xtpeach.tiny.file.module.storage.enums.StorageParamItemAnnoEnum;
+import lombok.Getter;
+
+/**
+ * OneDrive 世纪互联初始化参数
+ *
+ * @author zhaojun
+ */
+@Getter
+public class OneDriveChinaParam extends OneDriveParam {
+
+    @StorageParamItem(group = StorageParamItem.GROUP_CONNECTION, defaultValue = "${zfile.onedrive-china.clientId}",
+            onlyOverwrite = { StorageParamItemAnnoEnum.DEFAULT_VALUE })
+    private String clientId;
+
+    @StorageParamItem(group = StorageParamItem.GROUP_CONNECTION, defaultValue = "${zfile.onedrive-china.clientSecret}",
+            onlyOverwrite = { StorageParamItemAnnoEnum.DEFAULT_VALUE })
+    private String clientSecret;
+
+    @StorageParamItem(group = StorageParamItem.GROUP_CONNECTION, defaultValue = "${zfile.onedrive-china.redirectUri}",
+            onlyOverwrite = { StorageParamItemAnnoEnum.DEFAULT_VALUE })
+    private String redirectUri;
+
+}

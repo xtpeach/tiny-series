@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xtpeach.tiny.file.module.storage.mapper.StorageSourceConfigMapper">
+    <resultMap id="BaseResultMap" type="com.xtpeach.tiny.file.module.storage.model.entity.StorageSourceConfig">
+        <!--@mbg.generated-->
+        <!--@Table storage_source_config-->
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="type" jdbcType="LONGVARCHAR" property="type"/>
+        <result column="title" jdbcType="VARCHAR" property="title"/>
+        <result column="storage_id" jdbcType="INTEGER" property="storageId"/>
+        <result column="value" jdbcType="LONGVARCHAR" property="value"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id, `name`, `type`, title, storage_id, `value`
+    </sql>
+
+    <select id="findByStorageIdOrderById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from storage_source_config
+        where storage_id=#{storageId,jdbcType=INTEGER} order by id
+    </select>
+
+    <update id="updateValueByStorageIdAndName">
+        update storage_source_config
+        set `value`=#{value,jdbcType=LONGVARCHAR}
+        where storage_id=#{storageId,jdbcType=INTEGER} and `name`=#{name,jdbcType=VARCHAR}
+    </update>
+
+    <delete id="deleteByStorageId">
+        delete from storage_source_config
+        where storage_id=#{storageId,jdbcType=INTEGER}
+    </delete>
+
+</mapper>

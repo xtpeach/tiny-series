@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>服务异常</title>
+  <style>
+    :root { --accent: #377ded; --ground: #e6effb; --line: #83b5ed; --mid: #bed9f8; --paper: #ffffff; --soft: #f0f7ff; --tint: #d9eaff; --warn: #bd5257; }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #6ca9ff; --ground: #23364c; --line: #82aee1; --mid: #47698e; --paper: #22334b; --soft: #283f5b; --tint: #355477; --warn: #ee8489; }
+    }
+  </style>
+  <ellipse cx="255" cy="303" rx="159" ry="10" fill="var(--ground)"/>
+  <path d="m133 96 49-29h144l41 30v37l-26 15-202-12Z" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <rect x="130" y="93" width="212" height="48" rx="11" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m342 103 24-11v40l-24 12Z" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <rect x="130" y="150" width="212" height="46" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m342 158 24-14v38l-24 15Z" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <rect x="130" y="206" width="212" height="45" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="4"/>
+  <path d="m342 215 24-16v37l-24 15Z" fill="var(--tint)" stroke="var(--line)" stroke-width="4"/>
+  <path d="M151 115h62m-62 56h49m-49 57h58" fill="none" stroke="var(--mid)" stroke-width="5"/>
+  <circle cx="303" cy="116" r="4" fill="var(--accent)"/>
+  <circle cx="317" cy="116" r="4" fill="var(--mid)"/>
+  <circle cx="303" cy="229" r="4" fill="var(--line)"/>
+  <circle cx="317" cy="229" r="4" fill="var(--mid)"/>
+  <rect x="254" y="159" width="69" height="27" rx="7" fill="var(--soft)" stroke="var(--mid)" stroke-width="2.5"/>
+  <path d="M262 174h12l6-9 4 7m8 3 5 4 6-10h11" fill="none" stroke="var(--warn)" stroke-width="3.5"/>
+  <path d="M360 156l13-14m-10 24 17-3" fill="none" stroke="var(--warn)" stroke-width="4"/>
+</svg>

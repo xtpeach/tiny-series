@@ -1,0 +1,30 @@
+package com.xtpeach.tiny.file.module.log.convert;
+
+import com.xtpeach.tiny.file.module.log.model.entity.DownloadLog;
+import com.xtpeach.tiny.file.module.storage.model.entity.StorageSource;
+import com.xtpeach.tiny.file.module.log.model.result.DownloadLogResult;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.springframework.stereotype.Component;
+
+/**
+ * 下载日志实体类转换器
+ *
+ * @author zhaojun
+ */
+@Component
+@Mapper(componentModel = "spring")
+public interface DownloadLogConvert {
+
+    @Mapping(source = "downloadLog.id", target = "id")
+    @Mapping(source = "downloadLog.downloadType", target = "downloadType")
+    @Mapping(source = "downloadLog.shareKey", target = "shareKey")
+    @Mapping(source = "downloadLog.fileCount", target = "fileCount")
+    @Mapping(source = "downloadLog.fileList", target = "fileList")
+    @Mapping(source = "downloadLog.storageName", target = "storageName")
+    @Mapping(source = "storageSource.type", target = "storageType")
+    @Mapping(target = "shortLink", ignore = true)
+    @Mapping(target = "pathLink", ignore = true)
+    DownloadLogResult entityToResultList(DownloadLog downloadLog, StorageSource storageSource);
+
+}

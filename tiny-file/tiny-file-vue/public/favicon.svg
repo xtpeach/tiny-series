@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" role="img" aria-labelledby="zf-favicon-title zf-favicon-desc">
+  <title id="zf-favicon-title">ZFile</title>
+  <desc id="zf-favicon-desc">浅色圆角底上的蓝色折页 Z 与金色光点。</desc>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#FFFFFF" stroke="#CEDCED"/>
+  <path d="M9 5.5H13.5Q15 5.5 16 7L18 10H7V7.5Q7 5.5 9 5.5Z" fill="#91BFF4"/>
+  <path d="M7 9H23Q25 9 25 11V14L14 23H23Q25 23 25 25Q25 27 23 27H7Q5 27 5 25V22L17 13H5V11Q5 9 7 9Z" fill="#1769D5"/>
+  <path d="M7 9H23Q25 9 25 11V13H5V11Q5 9 7 9Z" fill="#3388EE"/>
+  <circle cx="22.5" cy="25" r="1.8" fill="#F8C64E"/>
+</svg>

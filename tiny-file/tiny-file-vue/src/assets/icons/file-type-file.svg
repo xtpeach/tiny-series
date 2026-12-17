@@ -1,0 +1,34 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  viewBox="0 0 1024 1024"
+>
+  <g transform="matrix(1.034396 0 0 1.034396 -17.610857 -17.610857)">
+    <path
+      d="M862 902c0 16.569-13.431 30-30 30H192c-16.569 0-30-13.431-30-30V122c0-16.569 13.431-30 30-30h476l194 194v616z"
+      fill="var(--zf-file-icon-file-4895ff, #4895FF)"
+      p-id="1211"
+    ></path>
+    <path
+      d="M862 286H698c-16.569 0-30-13.431-30-30V92"
+      fill="var(--zf-file-icon-file-ffffff, #FFFFFF)"
+      fill-opacity=".296"
+      p-id="1212"
+    ></path>
+    <path
+      d="M290 349m37 0l224.931 0q37 0 37 37l0 0q0 37-37 37l-224.931 0q-37 0-37-37l0 0q0-37 37-37Z"
+      fill="var(--zf-file-icon-file-ffffff, #FFFFFF)"
+      p-id="1213"
+    ></path>
+    <path
+      d="M290 511m37 0l370 0q37 0 37 37l0 0q0 37-37 37l-370 0q-37 0-37-37l0 0q0-37 37-37Z"
+      fill="var(--zf-file-icon-file-ffffff, #FFFFFF)"
+      p-id="1214"
+    ></path>
+    <path
+      d="M290 673m37 0l370 0q37 0 37 37l0 0q0 37-37 37l-370 0q-37 0-37-37l0 0q0-37 37-37Z"
+      fill="var(--zf-file-icon-file-ffffff, #FFFFFF)"
+      p-id="1215"
+    ></path>
+  </g>
+</svg>

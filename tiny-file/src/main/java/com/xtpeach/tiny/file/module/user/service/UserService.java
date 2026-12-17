@@ -1,0 +1,323 @@
+package com.xtpeach.tiny.file.module.user.service;
+
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.xtpeach.tiny.file.core.exception.ErrorCode;
+import com.xtpeach.tiny.file.core.exception.core.BizException;
+import com.xtpeach.tiny.file.core.util.StringUtils;
+import com.xtpeach.tiny.file.module.config.model.dto.SystemConfigDTO;
+import com.xtpeach.tiny.file.module.config.service.SystemConfigService;
+import com.xtpeach.tiny.file.module.sso.mapper.UserSsoBindingMapper;
+import com.xtpeach.tiny.file.module.storage.service.StorageSourceCapabilityService;
+import com.xtpeach.tiny.file.module.user.mapper.UserMapper;
+import com.xtpeach.tiny.file.module.user.mapper.UserPasskeyMapper;
+import com.xtpeach.tiny.file.module.user.mapper.UserStorageSourceMapper;
+import com.xtpeach.tiny.file.module.user.model.constant.UserConstant;
+import com.xtpeach.tiny.file.module.user.model.dto.UserStorageSourceDetailDTO;
+import com.xtpeach.tiny.file.module.user.model.entity.User;
+import com.xtpeach.tiny.file.module.user.model.request.*;
+import com.xtpeach.tiny.file.module.user.model.response.UserDetailResponse;
+import com.xtpeach.tiny.file.module.user.model.response.UserOptionResponse;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Slf4j
+@Service
+public class UserService {
+
+    public static final String USER_CACHE_KEY = "user";
+
+    @Resource
+    private UserMapper userMapper;
+
+    @Resource
+    private UserStorageSourceMapper userStorageSourceMapper;
+
+    @Resource
+    private UserPasskeyMapper userPasskeyMapper;
+
+    @Resource
+    private UserSsoBindingMapper userSsoBindingMapper;
+
+    @Resource
+    private StorageSourceCapabilityService storageSourceCapabilityService;
+
+    @Resource
+    private User2FAService user2FAService;
+
+    @Resource
+    private ExternalAccountPolicy externalAccountPolicy;
+
+    @Resource
+    private UserQueryService userQueryService;
+
+    @Resource
+    private UserCommandService userCommandService;
+
+    @Resource
+    private PasswordPolicyService passwordPolicyService;
+
+    @Resource
+    private SystemConfigService systemConfigService;
+
+    @Resource
+    private UserRootDirectoryService userRootDirectoryService;
+
+    @Resource
+    private UserSessionService userSessionService;
+
+    @Resource
+    private UserLicensePolicy userLicensePolicy;
+
+    /**
+     * 批量查询用户并按用户 ID 建立映射，忽略 null ID 与不存在的用户。
+     *
+     * @param   ids
+     *          用户 ID 集合
+     *
+     * @return  用户 ID 到用户的映射
+     */
+    public Map<Integer, User> mapByIds(Collection<Integer> ids) {
+        Set<Integer> distinctIds = new HashSet<>();
+        for (Integer id : ids) {
+            if (id != null) {
+                distinctIds.add(id);
+            }
+        }
+        if (distinctIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Integer, User> userMap = new HashMap<>();
+        for (User user : userMapper.selectByIds(distinctIds)) {
+            userMap.put(user.getId(), user);
+        }
+        return userMap;
+    }
+
+    /**
+     * 根据用户名获取用户
+     *
+     * @param   username
+     *          用户名
+     *
+     * @return  用户
+     */
+    public User getByUsername(String username) {
+        Integer userId = userQueryService.getIdByUsername(username);
+        if (userId == null) {
+            return null;
+        }
+        return userQueryService.getById(userId);
+    }
+
+
+    /**
+     * 根据用户 ID 获取用户详细信息，包含用户的基本信息和用户与存储策略的关联关系.
+     *
+     * @param   userId
+     *          用户 ID
+     *
+     * @return  用户详细信息
+     */
+    public UserDetailResponse getUserDetailById(Integer userId) {
+        User user = userQueryService.getById(userId);
+        if (user == null) {
+            throw new BizException(ErrorCode.BIZ_USER_NOT_EXIST);
+        }
+        UserDetailResponse userDetail = assembleUserDetail(user);
+        if (isAdmin(userId)) {
+            SystemConfigDTO systemConfig = systemConfigService.getSystemConfig();
+            userDetail.setAdminLoginRedirect(systemConfig.getAdminLoginRedirect());
+        }
+        return userDetail;
+    }
+
+
+    private UserDetailResponse assembleUserDetail(User user) {
+        Integer userId = user.getId();
+        List<UserStorageSourceDetailDTO> userStorageListByUserId = userStorageSourceMapper.getDTOListByUserId(userId);
+        userStorageListByUserId.forEach(userStorageSource -> {
+            Integer storageSourceId = userStorageSource.getStorageSourceId();
+            userStorageSource.setProxyDownloadLimitConfigurable(
+                    storageSourceCapabilityService.isProxyDownloadLimitConfigurable(storageSourceId));
+            userStorageSource.setProxyUploadLimitConfigurable(
+                    storageSourceCapabilityService.isProxyUploadLimitConfigurable(storageSourceId));
+        });
+
+        UserDetailResponse response = UserDetailResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .nickname(user.getNickname())
+                .email(user.getEmail())
+                .emailVerified(user.getEmailVerified())
+                .pendingEmail(user.getPendingEmail())
+                .enable(user.getEnable())
+                .createTime(user.getCreateTime())
+                .userStorageSourceList(userStorageListByUserId)
+                .defaultPermissions(user.getDefaultPermissions())
+                .twoFaEnabled(user2FAService.isEnabled(userId))
+                .passkeyCount(userPasskeyMapper.countByUserId(userId))
+                .ssoBindingCount(userSsoBindingMapper.countByUserId(userId))
+                .build();
+        externalAccountPolicy.fillUserDetail(response);
+        return response;
+    }
+
+
+    /**
+     * 根据查询条件查询用户列表
+     *
+     * @param   queryObj
+     *          查询条件对象
+     *
+     * @return  用户列表
+     */
+    public List<UserDetailResponse> listUserDetail(QueryUserRequest queryObj) {
+        List<UserDetailResponse> userDetailResponseList = new ArrayList<>();
+
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<User>()
+                .eq(ObjUtil.isNotEmpty(queryObj.getEnable()), User::getEnable, queryObj.getEnable())
+                .ge(ObjUtil.isNotEmpty(queryObj.getDateFrom()), User::getCreateTime, queryObj.getDateFrom())
+                .le(ObjUtil.isNotEmpty(queryObj.getDateTo()), User::getCreateTime, queryObj.getDateTo());
+        if (StrUtil.isNotBlank(queryObj.getKeyword())) {
+            String keyword = queryObj.getKeyword().trim();
+            queryWrapper.and(wrapper -> wrapper.like(User::getUsername, keyword)
+                    .or().like(User::getNickname, keyword)
+                    .or().like(User::getEmail, keyword));
+        }
+
+        boolean sortAsc = Boolean.TRUE.equals(queryObj.getSortAsc());
+        switch (queryObj.getSortField()) {
+            case "username" -> queryWrapper.orderBy(true, sortAsc, User::getUsername);
+            case "enable" -> queryWrapper.orderBy(true, sortAsc, User::getEnable);
+            case "createTime" -> queryWrapper.orderBy(true, sortAsc, User::getCreateTime);
+            default -> queryWrapper.orderBy(true, sortAsc, User::getId);
+        }
+
+        List<User> users = userMapper.selectList(queryWrapper);
+
+        users.forEach(user -> userDetailResponseList.add(assembleUserDetail(user)));
+        if (Boolean.TRUE.equals(queryObj.getHideDisabledStorage())) {
+            userDetailResponseList.forEach(userDetailResponse -> {
+                userDetailResponse.getUserStorageSourceList().removeIf(userStorageSourceDetailDTO -> !userStorageSourceDetailDTO.getEnable());
+            });
+        }
+        return userDetailResponseList;
+    }
+
+    public List<UserOptionResponse> listUserOptions() {
+        return userMapper.selectList(new LambdaQueryWrapper<User>()
+                        .select(User::getId, User::getUsername, User::getNickname, User::getEmail, User::getEnable)
+                        .orderByAsc(User::getId))
+                .stream()
+                .map(user -> new UserOptionResponse(user.getId(), user.getUsername(), user.getNickname(),
+                        user.getEmail(), user.getEnable()))
+                .toList();
+    }
+
+
+    /**
+     * 保存或更新用户。设置密码时按用户当前的密码历史准备新密码；修改已有用户的密码后按安全配置注销该用户的其他会话。
+     *
+     * @param   saveUserRequest
+     *          用户信息
+     *
+     * @return  保存后的用户
+     */
+    public User saveOrUpdate(SaveUserRequest saveUserRequest) {
+        if (saveUserRequest.getId() == null) {
+            userLicensePolicy.checkCanCreateUser();
+        }
+        PasswordPolicyService.PreparedPassword prepared = preparePasswordIfPresent(
+                saveUserRequest.getId(), saveUserRequest.getPassword());
+        User saved = userCommandService.saveOrUpdate(saveUserRequest, prepared);
+        if (prepared != null && saveUserRequest.getId() != null) {
+            userSessionService.logoutAfterPasswordChange(saveUserRequest.getId());
+        }
+        return saved;
+    }
+
+    public User patchUser(Integer userId, PatchUserRequest patch) {
+        PasswordPolicyService.PreparedPassword prepared = preparePasswordIfPresent(userId, patch.getPassword());
+        User saved = userCommandService.patchUser(userId, patch, prepared);
+        if (prepared != null) {
+            userSessionService.logoutAfterPasswordChange(userId);
+        }
+        return saved;
+    }
+
+    private PasswordPolicyService.PreparedPassword preparePasswordIfPresent(Integer userId, String rawPassword) {
+        if (StringUtils.isBlank(rawPassword)) {
+            return null;
+        }
+        userCommandService.requirePasswordSettable(userId);
+        User current = userId == null ? null : userMapper.selectById(userId);
+        return passwordPolicyService.prepare(current == null ? new User() : current, rawPassword);
+    }
+
+
+    /**
+     * 按管理员当前状态校验并准备初始化密码。
+     *
+     * @param   password
+     *          明文密码
+     *
+     * @return  准备写入的密码，交给 {@link UserCommandService#initAdminUser}
+     */
+    public PasswordPolicyService.PreparedPassword prepareAdminPassword(String password) {
+        User admin = userMapper.selectById(UserConstant.ADMIN_ID);
+        return passwordPolicyService.prepare(admin == null ? new User() : admin, password);
+    }
+
+    /**
+     * 修改指定用户的密码，见 {@link UserCommandService#updatePasswordById}；成功后按安全配置注销该用户的其他会话。
+     *
+     * @param   id
+     *          用户 ID
+     *
+     * @param   updateUserPwdRequest
+     *          修改密码请求对象
+     */
+    public void updatePasswordById(Integer id, UpdateUserPwdRequest updateUserPwdRequest) {
+        userCommandService.updatePasswordById(id, updateUserPwdRequest);
+        userSessionService.logoutAfterPasswordChange(id);
+    }
+
+
+    /**
+     * 判断用户是否为内置管理员（ID 等于 {@link UserConstant#ADMIN_ID}）
+     *
+     * @param   id
+     *          用户 ID
+     *
+     * @return  是否是管理员
+     */
+    public boolean isAdmin(Integer id) {
+        return ObjUtil.equal(UserConstant.ADMIN_ID, id);
+    }
+
+
+    /**
+     * 复制用户。从新用户模板复制时，事务提交后创建用户目录，创建失败的原因记录在日志中。
+     *
+     * @param   copyUserRequest
+     *          复制用户请求
+     *
+     * @return  新用户 ID
+     */
+    public Integer copy(CopyUserRequest copyUserRequest) {
+        userLicensePolicy.checkCanCreateUser();
+        PasswordPolicyService.PreparedPassword prepared = StringUtils.isNotEmpty(copyUserRequest.getToPassword())
+                ? passwordPolicyService.prepare(new User(), copyUserRequest.getToPassword()) : null;
+        Integer newUserId = userCommandService.copy(copyUserRequest, prepared);
+        if (UserConstant.NEW_USER_TEMPLATE_ID.equals(copyUserRequest.getFromId())) {
+            userRootDirectoryService.initializeTemplateRootDirectories(newUserId);
+        }
+        return newUserId;
+    }
+
+}

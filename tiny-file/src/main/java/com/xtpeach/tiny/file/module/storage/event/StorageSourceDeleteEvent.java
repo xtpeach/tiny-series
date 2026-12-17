@@ -1,0 +1,25 @@
+package com.xtpeach.tiny.file.module.storage.event;
+
+import com.xtpeach.tiny.file.module.storage.model.entity.StorageSource;
+import com.xtpeach.tiny.file.module.storage.model.enums.StorageTypeEnum;
+import lombok.Data;
+
+/**
+ * @author zhaojun
+ */
+@Data
+public class StorageSourceDeleteEvent {
+
+    private Integer id;
+
+    private String name;
+
+    private StorageTypeEnum type;
+
+    public StorageSourceDeleteEvent(StorageSource storageSource) {
+        this.id = storageSource.getId();
+        this.name = storageSource.getName();
+        this.type = storageSource.getType();
+    }
+
+}

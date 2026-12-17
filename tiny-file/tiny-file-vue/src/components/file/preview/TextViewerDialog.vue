@@ -1,0 +1,176 @@
+<template>
+  <ZDialog
+    v-model="visible"
+    show-full-btn
+    dialog-class="zf-text-viewer-dialog__dialog zf-dialog-fill"
+    :title-class="previewFormat ? 'zf-text-heading--modes' : ''"
+    body-class="zf-text-viewer-dialog__body"
+    top="5vh"
+    layout="canvas"
+    :title="name"
+    width="90%"
+    :show-footer="false"
+    :before-close="handleBeforeClose"
+  >
+    <template #header>
+      <div class="zf-text-heading">
+        <div class="zf-text-heading__file">
+          <FileTypeIcon :name="fileIcon" class="size-6 shrink-0" />
+          <div class="min-w-0">
+            <div
+              class="truncate text-sm font-semibold leading-5 text-primary sm:text-base"
+              :title="name"
+            >
+              {{ name }}
+            </div>
+            <div v-if="codeEditor" class="flex items-center gap-2 text-xs leading-4 text-secondary">
+              <span
+                v-if="codeEditor.encodingHint"
+                :title="codeEditor.encodingHint"
+                :class="{ 'text-warning': codeEditor.encodingFallback }"
+                >{{ codeEditor.config.encoding }}</span
+              >
+              <span v-if="codeEditor.encodingHint" aria-hidden="true">·</span>
+              <span class="truncate">{{
+                fileSizeFormat(codeEditor.fileSize, { zeroLabel: '0 B' })
+              }}</span>
+            </div>
+          </div>
+        </div>
+        <FilePreviewEditorToolbar
+          v-if="codeEditor || mdEditableRef"
+          :preview="mdEditableRef"
+          :editor="codeEditor"
+          :format="previewFormat"
+        />
+      </div>
+    </template>
+    <p
+      v-if="codeEditor?.encodingFallback"
+      role="status"
+      class="shrink-0 px-4 py-1 text-xs text-warning"
+    >
+      未能识别编码，暂用 UTF-8。可在设置中切换。
+    </p>
+    <TextViewer
+      v-if="visible && !previewFormat"
+      ref="textRef"
+      class="min-h-0 px-4"
+      :file-name="name"
+      :file-url="url"
+    />
+    <FilePreviewEditor
+      v-if="visible && previewFormat"
+      ref="mdEditableRef"
+      class="min-h-0 px-4"
+      :file-name="name"
+      :file-url="url"
+      :format="previewFormat"
+      :resource-context="resourceContext"
+    />
+  </ZDialog>
+</template>
+
+<script setup lang="ts">
+import type TextViewerComponent from '~/components/file/preview/TextViewer.vue'
+import type FilePreviewEditorComponent from '~/components/file/preview/FilePreviewEditor.vue'
+import { ref, computed } from 'vue'
+import { fileSizeFormat, getFileIconName } from '~/utils'
+import FileTypeIcon from '~/components/FileTypeIcon.vue'
+import ZDialog from '~/components/common/dialog/ZDialog.vue'
+import PreviewDialogSkeleton from '~/components/file/preview/PreviewDialogSkeleton.vue'
+import MessageBox from '~/components/messageBox/messageBox'
+
+const loadFilePreviewEditorToolbar = () =>
+  import('~/components/file/preview/FilePreviewEditorToolbar.vue')
+const FilePreviewEditorToolbar = defineAsyncComponent(loadFilePreviewEditorToolbar)
+const TextViewer = defineAsyncComponent({
+  loader: () => {
+    void loadFilePreviewEditorToolbar()
+    return import('~/components/file/preview/TextViewer.vue')
+  },
+  loadingComponent: PreviewDialogSkeleton,
+})
+const FilePreviewEditor = defineAsyncComponent({
+  loader: () => {
+    void loadFilePreviewEditorToolbar()
+    return import('~/components/file/preview/FilePreviewEditor.vue')
+  },
+  loadingComponent: PreviewDialogSkeleton,
+})
+
+import useTextViewerDialog from '~/composables/file/useTextViewerDialog'
+const { visible, name, url, resourceContext } = useTextViewerDialog()
+
+const mdEditableRef = ref<InstanceType<typeof FilePreviewEditorComponent>>()
+const textRef = ref<InstanceType<typeof TextViewerComponent>>()
+const isConfirming = ref(false)
+
+const previewFormat = computed(() => {
+  if (/\.(md|markdown)$/i.test(name.value)) return 'markdown'
+  if (/\.(html|htm)$/i.test(name.value)) return 'html'
+  return null
+})
+
+const codeEditor = computed(() =>
+  previewFormat.value ? mdEditableRef.value?.codeEditor : textRef.value?.codeEditor
+)
+const fileIcon = computed(() => 'file-type-' + getFileIconName({ type: 'FILE', name: name.value }))
+
+const handleBeforeClose = (done: () => void) => {
+  if (!codeEditor.value?.isDirty) {
+    done()
+    return
+  }
+
+  if (isConfirming.value) return
+  isConfirming.value = true
+  MessageBox.confirm('当前文件有未保存的修改，确定要关闭吗？未保存的内容将丢失。', '关闭文件', {
+    confirmButtonText: '确定关闭',
+    cancelButtonText: '继续编辑',
+    type: 'warning',
+  })
+    .then(done)
+    .catch((reason) => {
+      if (reason !== 'cancel' && reason !== 'close') {
+        console.error('[TextViewerDialog] 关闭确认失败', reason)
+      }
+    })
+    .finally(() => {
+      isConfirming.value = false
+    })
+}
+</script>
+
+<style scoped lang="scss">
+.zf-text-heading {
+  @apply flex min-w-0 flex-1 items-center gap-3;
+}
+
+.zf-text-heading__file {
+  @apply flex min-w-0 flex-1 items-center gap-2.5;
+}
+
+@media (max-width: 767px) {
+  :global(.zf-text-heading--modes .zf-text-heading) {
+    @apply flex-wrap gap-y-1.5;
+  }
+  :global(.zf-text-heading--modes .zf-text-heading__file) {
+    @apply basis-full pr-12;
+  }
+  :global(.zf-text-viewer-dialog__dialog .el-dialog__header) {
+    position: relative;
+  }
+  :global(.zf-text-viewer-dialog__dialog .zf-dialog__title-btns) {
+    @apply self-start;
+  }
+  :global(.zf-text-heading--modes + .zf-dialog__title-btns) {
+    @apply absolute right-0;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+  }
+}
+
+:global(.zf-text-viewer-dialog__body) {
+  @apply p-0;
+}
+</style>
